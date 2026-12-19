@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Iresponderapp</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="responder_profile_refresh_hint">Pull down to check for station updates.</string>
+    <string name="responder_profile_full_name">Full name</string>
+    <string name="responder_profile_assigned_station">Assigned station</string>
+    <string name="responder_profile_name_missing">Name not set</string>
+    <string name="responder_profile_no_value">—</string>
+    <string name="responder_profile_unassigned">Not assigned yet</string>
+    <string name="responder_profile_agency_unknown">Agency #%1$d</string>
+    <string name="responder_profile_station_unknown">Station #%1$d (name unavailable)</string>
+    <string name="responder_profile_not_found">Profile not found</string>
+    <string name="responder_profile_unavailable">Profile unavailable</string>
+    <string name="responder_profile_refresh_failed">Could not refresh your profile. Check your connection and pull down to retry.</string>
+    <string name="responder_header_name_label">Signed in as</string>
+    <string name="responder_header_default_name">Responder</string>
+    <string name="responder_header_default_initial">R</string>
+    <string name="responder_header_open_profile">Open responder profile</string>
+</resources>

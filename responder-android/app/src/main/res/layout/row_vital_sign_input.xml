@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:layout_marginBottom="4dp">
+
+    <TextView
+        android:id="@+id/lblParameter"
+        android:layout_width="0dp"
+        android:layout_weight="1.8"
+        android:layout_height="wrap_content"
+        android:text="Parameter"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:textColor="#333"/>
+
+    <EditText
+        android:id="@+id/inputTime1"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="wrap_content"
+        android:background="@android:drawable/edit_text"
+        android:gravity="center"
+        android:inputType="text"
+        android:textSize="14sp"
+        android:hint="1"
+        android:minHeight="40dp"/>
+
+    <EditText
+        android:id="@+id/inputTime2"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="wrap_content"
+        android:background="@android:drawable/edit_text"
+        android:gravity="center"
+        android:inputType="text"
+        android:textSize="14sp"
+        android:hint="2"
+        android:minHeight="40dp"/>
+
+    <EditText
+        android:id="@+id/inputTime3"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="wrap_content"
+        android:background="@android:drawable/edit_text"
+        android:gravity="center"
+        android:inputType="text"
+        android:textSize="14sp"
+        android:hint="3"
+        android:minHeight="40dp"/>
+</LinearLayout>

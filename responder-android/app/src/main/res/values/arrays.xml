@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string-array name="nature_of_call_options">
+        <item>Select nature of call...</item>
+        <item>Emergency</item>
+        <item>Non-Emergency</item>
+        <item>Transfer</item>
+        <item>Standby</item>
+    </string-array>
+
+    <string-array name="emergency_type_options">
+        <item>Select incident type...</item>
+        <item>Medical</item>
+        <item>Trauma</item>
+        <item>Vehicular Accident</item>
+        <item>Patient Transport</item>
+        <item>Drowning</item>
+        <item>Rescue</item>
+        <item>Open Water Incident</item>
+        <item>Maritime Incident</item>
+        <item>Fire Incident</item>
+        <item>Special Cases</item>
+        <item>Other</item>
+    </string-array>
+
+    <string-array name="area_type_options">
+        <item>Select area type (optional)...</item>
+        <item>Urban</item>
+        <item>Rural</item>
+        <item>Highway</item>
+        <item>Coastal</item>
+        <item>Residential</item>
+        <item>Commercial</item>
+        <item>Recreation</item>
+        <item>Road</item>
+        <item>Others</item>
+    </string-array>
+
+    <string-array name="sex_options">
+        <item>Male</item>
+        <item>Female</item>
+    </string-array>
+
+    <string-array name="cspine_options">
+        <item>Select / not recorded...</item>
+        <item>Not Indicated</item>
+        <item>Suspected</item>
+    </string-array>
+
+    <string-array name="airway_status_options">
+        <item>Select / not recorded...</item>
+        <item>Clear</item>
+        <item>Partially Obstructed</item>
+        <item>Obstructed</item>
+    </string-array>
+    <string-array name="airway_options">
+        <item>Clear</item>
+        <item>Partially Obstructed</item>
+        <item>Obstructed</item>
+    </string-array>
+
+    <string-array name="breathing_status_options">
+        <item>Select / not recorded...</item>
+        <item>Normal</item>
+        <item>Fast</item>
+        <item>Slow</item>
+        <item>Absent</item>
+    </string-array>
+    <string-array name="breathing_options">
+        <item>Normal</item>
+        <item>Fast</item>
+        <item>Slow</item>
+        <item>Absent</item>
+    </string-array>
+
+    <string-array name="pulse_status_options">
+        <item>Select / not recorded...</item>
+        <item>Present</item>
+        <item>Absent</item>
+    </string-array>
+    <string-array name="circulation_options">
+        <item>Present</item>
+        <item>Absent</item>
+        <item>Hemorrhage</item>
+    </string-array>
+
+    <string-array name="skin_status_options">
+        <item>Select / not recorded...</item>
+        <item>Normal</item>
+        <item>Pale</item>
+        <item>Flushed</item>
+        <item>Cyanosed</item>
+    </string-array>
+    <string-array name="skin_options">
+        <item>Normal</item>
+        <item>Pale</item>
+        <item>Flushed</item>
+        <item>Cyanosed</item>
+    </string-array>
+
+    <string-array name="cap_refill_options">
+        <item>Select / not recorded...</item>
+        <item>&lt; 2 Seconds</item>
+        <item>&gt; 2 Seconds</item>
+    </string-array>
+
+    <string-array name="loc_options">
+        <item>Select / not recorded...</item>
+        <item>No</item>
+        <item>Yes</item>
+    </string-array>
+
+    <string-array name="consciousness_options">
+        <item>Alert</item>
+        <item>Verbal Response</item>
+        <item>Painful Stimuli</item>
+        <item>Unresponsive</item>
+    </string-array>
+
+    <string-array name="manage_airway_options">
+        <item>Select / not recorded...</item>
+        <item>None</item>
+        <item>Open Airway</item>
+        <item>Suction</item>
+        <item>Nasal Cannula</item>
+        <item>Face Mask</item>
+        <item>NRB Mask</item>
+        <item>Airway Adjuncts</item>
+        <item>BVM</item>
+    </string-array>
+    <string-array name="airway_management_options">
+        <item>None</item>
+        <item>Open Airway</item>
+        <item>Suction</item>
+        <item>Nasal Cannula</item>
+        <item>Face Mask</item>
+        <item>NRB Mask</item>
+        <item>Airway Adjuncts</item>
+        <item>BVM</item>
+    </string-array>
+
+    <string-array name="manage_circ_options">
+        <item>Select / not recorded...</item>
+        <item>None</item>
+        <item>Compression</item>
+        <item>Bleeding Control</item>
+        <item>Defibrillation</item>
+    </string-array>
+
+    <string-array name="manage_wound_options">
+        <item>Select / not recorded...</item>
+        <item>None</item>
+        <item>Cleaning &amp; Disinfecting</item>
+        <item>Dressing &amp; Bandaging</item>
+    </string-array>
+    <string-array name="wound_care_options">
+        <item>None</item>
+        <item>Cleaning &amp; Disinfecting</item>
+        <item>Dressing &amp; Bandaging</item>
+        <item>Compression</item>
+        <item>Tourniquet</item>
+    </string-array>
+
+    <string-array name="manage_immob_options">
+        <item>Select / not recorded...</item>
+        <item>None</item>
+        <item>C-Spine Control</item>
+        <item>KED</item>
+        <item>Spineboard</item>
+        <item>Splints</item>
+    </string-array>
+    <string-array name="immobilization_options">
+        <item>None</item>
+        <item>C-Spine Control</item>
+        <item>KED</item>
+        <item>Spineboard</item>
+        <item>Splints</item>
+    </string-array>
+
+    <string-array name="manage_other_options">
+        <item>Select / not recorded...</item>
+        <item>None</item>
+        <item>Positioning</item>
+        <item>Cold/Warm Compress</item>
+    </string-array>
+
+    <string-array name="avpu_options">
+        <item>Alert</item>
+        <item>Verbal Response</item>
+        <item>Painful Stimuli</item>
+        <item>Unresponsive</item>
+    </string-array>
+
+    <string-array name="intervention_options">
+        <item>None</item>
+        <item>CPR</item>
+        <item>Oxygen Administration</item>
+        <item>Wound Care</item>
+        <item>Splinting</item>
+        <item>Spinal Immobilization</item>
+        <item>Bleeding Control</item>
+        <item>IV Access</item>
+        <item>Medication Administration</item>
+        <item>Patient Transport</item>
+        <item>Psychological Support</item>
+        <item>Other</item>
+    </string-array>
+
+    <string-array name="chief_complaint_options">
+        <item>Trauma</item>
+        <item>Cardiac</item>
+        <item>Burns</item>
+        <item>Diabetes</item>
+        <item>OB</item>
+        <item>Drowning</item>
+        <item>Alcohol</item>
+        <item>Respiratory</item>
+        <item>Snake bite</item>
+        <item>Hypothermia</item>
+        <item>Poisoning</item>
+        <item>Drug OD</item>
+        <item>Seizure</item>
+        <item>Behavioral</item>
+        <item>Other Medical</item>
+        <item>Stroke</item>
+    </string-array>
+
+    <string-array name="facility_type_options">
+        <item>Select receiving facility (optional)...</item>
+        <item>Hospital</item>
+        <item>Clinic</item>
+        <item>Health Center</item>
+        <item>On-site treatment</item>
+        <item>Home</item>
+        <item>Terminal</item>
+        <item>Institution</item>
+    </string-array>
+
+
+    <string-array name="injury_type_options">
+        <item>None / Not Applicable</item>
+        <item>(B) Burn</item>
+        <item>(C) Contusion</item>
+        <item>(D) Dislocation</item>
+        <item>(F) Fracture</item>
+        <item>(N) Numbness</item>
+        <item>(P) Pain</item>
+        <item>(R) Rash</item>
+        <item>(S) Swelling</item>
+        <item>(W) Wounds/Laceration</item>
+    </string-array>
+
+    <string-array name="body_parts_options">
+        <item>Head/Neck</item>
+        <item>Chest/Torso</item>
+        <item>Abdomen</item>
+        <item>Upper Back</item>
+        <item>Lower Back/Spine</item>
+        <item>Pelvis/Hips</item>
+        <item>Left Shoulder</item>
+        <item>Right Shoulder</item>
+        <item>Left Arm (Upper)</item>
+        <item>Right Arm (Upper)</item>
+        <item>Left Forearm/Hand</item>
+        <item>Right Forearm/Hand</item>
+        <item>Left Leg (Upper/Thigh)</item>
+        <item>Right Leg (Upper/Thigh)</item>
+        <item>Left Lower Leg/Foot</item>
+        <item>Right Lower Leg/Foot</item>
+    </string-array>
+
+    <!-- Disaster Report Arrays -->
+    <string-array name="disaster_type_options">
+        <item>Select disaster type...</item>
+        <item>Flooding</item>
+        <item>Fire</item>
+        <item>Typhoon</item>
+        <item>Earthquake</item>
+        <item>Landslide</item>
+        <item>Storm Surge</item>
+        <item>Volcanic Activity</item>
+        <item>Drought</item>
+        <item>Building Collapse</item>
+        <item>Hazmat/Chemical Spill</item>
+        <item>Other</item>
+    </string-array>
+
+    <string-array name="damage_level_options">
+        <item>Select damage level...</item>
+        <item>No Damage</item>
+        <item>Minor - Slight damage, habitable</item>
+        <item>Moderate - Significant damage, partially habitable</item>
+        <item>Major - Severe damage, uninhabitable</item>
+        <item>Total - Complete destruction</item>
+    </string-array>
+
+    <!-- BFP Fire Report Arrays -->
+    <string-array name="alarm_type_options">
+        <item>1st Alarm</item>
+        <item>2nd Alarm</item>
+        <item>3rd Alarm</item>
+        <item>4th Alarm</item>
+        <item>5th Alarm</item>
+        <item>Task Force ALPHA</item>
+        <item>Task Force BRAVO</item>
+        <item>Task Force CHARLIE</item>
+        <item>Task Force DELTA</item>
+    </string-array>
+
+    <string-array name="casualties_category_options">
+        <item>Select range / not recorded...</item>
+        <item>None</item>
+        <item>1-2</item>
+        <item>3-5</item>
+        <item>6-9</item>
+        <item>10+</item>
+    </string-array>
+
+</resources>

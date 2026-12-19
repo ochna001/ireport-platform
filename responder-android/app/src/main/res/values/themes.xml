@@ -1,0 +1,129 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Force Light Mode - ignore system dark mode -->
+    <style name="Base.Theme.Iresponderapp" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/primary_default</item>
+        <item name="colorPrimaryDark">@color/primary_dark_default</item>
+        <item name="colorAccent">@color/accent_default</item>
+        <item name="android:windowBackground">@color/background_light</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+    </style>
+
+    <style name="Theme.Iresponderapp" parent="Base.Theme.Iresponderapp" />
+    
+    <!-- Splash Screen Theme - shows custom background immediately -->
+    <style name="Theme.Iresponderapp.Splash" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:windowBackground">@color/primary_default</item>
+        <item name="android:statusBarColor">@color/primary_default</item>
+        <item name="android:navigationBarColor">@color/primary_default</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+
+    <!-- Agency-specific themes -->
+    <style name="Theme.Iresponderapp.PNP" parent="Base.Theme.Iresponderapp">
+        <item name="colorPrimary">@color/pnp_primary</item>
+        <item name="colorPrimaryDark">@color/pnp_primary_dark</item>
+        <item name="colorAccent">@color/pnp_accent</item>
+    </style>
+
+    <style name="Theme.Iresponderapp.BFP" parent="Base.Theme.Iresponderapp">
+        <item name="colorPrimary">@color/bfp_primary</item>
+        <item name="colorPrimaryDark">@color/bfp_primary_dark</item>
+        <item name="colorAccent">@color/bfp_accent</item>
+    </style>
+
+    <style name="Theme.Iresponderapp.MDRRMO" parent="Base.Theme.Iresponderapp">
+        <item name="colorPrimary">@color/mdrrmo_primary</item>
+        <item name="colorPrimaryDark">@color/mdrrmo_primary_dark</item>
+        <item name="colorAccent">@color/mdrrmo_accent</item>
+    </style>
+
+    <style name="InputLabel">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">#777777</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+    </style>
+
+    <style name="DetailLabel">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">#555</item>
+        <item name="android:paddingVertical">4dp</item>
+    </style>
+    <style name="DetailValue" parent="DetailLabel">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#222</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <style name="HeaderLabel">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#222</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+    </style>
+
+    <style name="SectionHeader">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#D32F2F</item> <item name="android:layout_marginTop">12dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="FormInput">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:background">@android:drawable/edit_text</item>
+        <item name="android:layout_marginBottom">8dp</item>
+    </style>
+
+    <!-- Bottom navigation active indicator: taller to fully wrap icon + label -->
+    <style name="BottomNavActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:height">48dp</item>
+        <item name="android:width">56dp</item>
+        <item name="android:color">@color/background_light</item>
+    </style>
+
+    <!-- Bottom nav text styles -->
+    <style name="BottomNavTextActive" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="BottomNavTextInactive" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <style name="ResponderPageTitle">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="ResponderPageSubtitle">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <style name="ResponderCard" parent="Widget.MaterialComponents.CardView">
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">1dp</item>
+        <item name="cardBackgroundColor">@color/card_background</item>
+        <item name="strokeColor">@color/border_subtle</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+</resources>
