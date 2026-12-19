@@ -1,0 +1,776 @@
+{
+  "$defs": {
+    "AssessmentReason": {
+      "additionalProperties": false,
+      "description": "Explain one conclusion using explicit evidence or context references.",
+      "properties": {
+        "conclusion": {
+          "minLength": 1,
+          "title": "Conclusion",
+          "type": "string"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "explanation": {
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "conclusion",
+        "explanation"
+      ],
+      "title": "AssessmentReason",
+      "type": "object"
+    },
+    "CapabilityRecommendation": {
+      "additionalProperties": false,
+      "properties": {
+        "capability": {
+          "title": "Capability",
+          "type": "string"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quantity"
+        },
+        "rule_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Rule Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "capability",
+        "rule_ids"
+      ],
+      "title": "CapabilityRecommendation",
+      "type": "object"
+    },
+    "Contradiction": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "items": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "title": "Contradiction",
+      "type": "object"
+    },
+    "ProviderMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "latency_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latency Ms"
+        },
+        "model": {
+          "minLength": 1,
+          "title": "Model",
+          "type": "string"
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "provider": {
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        },
+        "retry_count": {
+          "default": 0,
+          "title": "Retry Count",
+          "type": "integer"
+        },
+        "source_version": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Version"
+        },
+        "validation_errors": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Validation Errors",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provider",
+        "model"
+      ],
+      "title": "ProviderMetadata",
+      "type": "object"
+    },
+    "ResponseFact": {
+      "additionalProperties": false,
+      "properties": {
+        "extraction": {
+          "default": "explicit_phrase",
+          "enum": [
+            "explicit_phrase",
+            "model_candidate"
+          ],
+          "title": "Extraction",
+          "type": "string"
+        },
+        "fact_id": {
+          "title": "Fact Id",
+          "type": "string"
+        },
+        "field": {
+          "enum": [
+            "unresponsive",
+            "abnormal_breathing",
+            "severe_bleeding",
+            "injured",
+            "entrapment",
+            "people_at_risk",
+            "current_fire",
+            "electrical_hazard",
+            "mechanical_help",
+            "active_violence",
+            "water_distress",
+            "vessel_distress",
+            "emergency_transport",
+            "hazardous_exposure",
+            "public_safety_threat"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "provenance": {
+          "default": "resident_reported",
+          "enum": [
+            "resident_reported",
+            "candidate_observation"
+          ],
+          "title": "Provenance",
+          "type": "string"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "subject": {
+          "default": "reported_scene",
+          "title": "Subject",
+          "type": "string"
+        },
+        "value": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ],
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fact_id",
+        "field",
+        "value",
+        "source_id",
+        "quote"
+      ],
+      "title": "ResponseFact",
+      "type": "object"
+    },
+    "ResponseFactProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "unresponsive",
+            "abnormal_breathing",
+            "severe_bleeding",
+            "injured",
+            "entrapment",
+            "people_at_risk",
+            "current_fire",
+            "electrical_hazard",
+            "mechanical_help",
+            "active_violence",
+            "water_distress",
+            "vessel_distress",
+            "emergency_transport",
+            "hazardous_exposure",
+            "public_safety_threat"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "quote": {
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "subject": {
+          "default": "reported_scene",
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        },
+        "value": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ],
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "value",
+        "source_id",
+        "quote"
+      ],
+      "title": "ResponseFactProposal",
+      "type": "object"
+    },
+    "ResponseRequirementsAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "advisory_only": {
+          "default": true,
+          "title": "Advisory Only",
+          "type": "boolean"
+        },
+        "assessment_state": {
+          "enum": [
+            "provisional",
+            "sufficient_for_suggestion"
+          ],
+          "title": "Assessment State",
+          "type": "string"
+        },
+        "capabilities": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CapabilityRecommendation"
+          },
+          "title": "Capabilities",
+          "type": "array"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "facts": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ResponseFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "input_snapshot_hash": {
+          "title": "Input Snapshot Hash",
+          "type": "string"
+        },
+        "matched_rules": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RuleMatch"
+          },
+          "title": "Matched Rules",
+          "type": "array"
+        },
+        "missing_information": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Information",
+          "type": "array"
+        },
+        "next_questions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Next Questions",
+          "type": "array"
+        },
+        "priority": {
+          "enum": [
+            "immediate_review",
+            "urgent_review",
+            "review_needed",
+            "routine_review",
+            "undetermined"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "requires_prompt_review": {
+          "title": "Requires Prompt Review",
+          "type": "boolean"
+        },
+        "rules_version": {
+          "default": "ak-response-1.6",
+          "title": "Rules Version",
+          "type": "string"
+        },
+        "verification_flags": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Verification Flags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "input_snapshot_hash",
+        "created_at",
+        "priority",
+        "assessment_state",
+        "requires_prompt_review"
+      ],
+      "title": "ResponseRequirementsAssessment",
+      "type": "object"
+    },
+    "RuleMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        },
+        "fact_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Fact Ids",
+          "type": "array"
+        },
+        "references": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "References",
+          "type": "array"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "explanation"
+      ],
+      "title": "RuleMatch",
+      "type": "object"
+    },
+    "UncertaintyReason": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "insufficient_context",
+            "provider_error",
+            "validation_error",
+            "malformed_json",
+            "missing_fields",
+            "unsupported_schema",
+            "command_like_output",
+            "oversized_text",
+            "media_limit_exceeded",
+            "unsupported_media",
+            "unclear_media",
+            "low_margin",
+            "credential_missing"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "reason"
+      ],
+      "title": "UncertaintyReason",
+      "type": "object"
+    },
+    "VerificationFlag": {
+      "additionalProperties": false,
+      "description": "Explainable inconsistency that needs human verification, not a verdict.",
+      "properties": {
+        "code": {
+          "enum": [
+            "reported_location_far_from_device",
+            "photo_timestamp_inconsistent",
+            "daylight_photo_at_night",
+            "night_photo_during_day",
+            "photos_may_show_unrelated_locations",
+            "description_may_conflict_with_photo",
+            "description_may_conflict_with_reported_location",
+            "photo_shows_media_playback",
+            "photo_may_show_staged_scene",
+            "photo_may_be_synthetic",
+            "photo_has_limited_scene_context",
+            "image_may_be_reused",
+            "reports_may_be_duplicates",
+            "resident_correction_supersedes_fact"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "confidence": {
+          "default": "medium",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "message": {
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "VerificationFlag",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Contextual, non-authoritative Agent K incident assessment.",
+  "properties": {
+    "accepted": {
+      "title": "Accepted",
+      "type": "boolean"
+    },
+    "alternative_interpretations": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Alternative Interpretations",
+      "type": "array"
+    },
+    "confidence": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "contradictions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Contradiction"
+      },
+      "title": "Contradictions",
+      "type": "array"
+    },
+    "emergency_state": {
+      "enum": [
+        "visible_emergency",
+        "possible_emergency",
+        "unclear_evidence",
+        "normal_non_emergency"
+      ],
+      "title": "Emergency State",
+      "type": "string"
+    },
+    "likely_incident_type": {
+      "anyOf": [
+        {
+          "enum": [
+            "fire",
+            "flood",
+            "water_rescue",
+            "drowning",
+            "maritime_incident",
+            "emergency_transport",
+            "special_emergency",
+            "public_safety",
+            "geohazard_or_structural_damage",
+            "medical_emergency",
+            "obstruction_or_utility_hazard",
+            "road_crash",
+            "normal_or_non_emergency",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Likely Incident Type"
+    },
+    "missing_information": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Missing Information",
+      "type": "array"
+    },
+    "overview": {
+      "minLength": 1,
+      "title": "Overview",
+      "type": "string"
+    },
+    "people_potentially_affected": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "People Potentially Affected",
+      "type": "array"
+    },
+    "provider": {
+      "$ref": "#/$defs/ProviderMetadata"
+    },
+    "questions_to_improve_confidence": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Questions To Improve Confidence",
+      "type": "array"
+    },
+    "reasoning": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/AssessmentReason"
+      },
+      "title": "Reasoning",
+      "type": "array"
+    },
+    "recommended_admin_actions": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Recommended Admin Actions",
+      "type": "array"
+    },
+    "recommended_agency": {
+      "anyOf": [
+        {
+          "enum": [
+            "pnp",
+            "bfp",
+            "mdrrmo"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Recommended Agency"
+    },
+    "required_capabilities": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Required Capabilities",
+      "type": "array"
+    },
+    "responder_considerations": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Responder Considerations",
+      "type": "array"
+    },
+    "response_fact_proposals": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ResponseFactProposal"
+      },
+      "title": "Response Fact Proposals",
+      "type": "array"
+    },
+    "response_requirements": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ResponseRequirementsAssessment"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "severity": {
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Severity",
+      "type": "integer"
+    },
+    "supporting_context": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Supporting Context",
+      "type": "array"
+    },
+    "uncertainty_reasons": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/UncertaintyReason"
+      },
+      "title": "Uncertainty Reasons",
+      "type": "array"
+    },
+    "urgency": {
+      "enum": [
+        "unknown",
+        "routine",
+        "soon",
+        "urgent",
+        "immediate"
+      ],
+      "title": "Urgency",
+      "type": "string"
+    },
+    "verification_flags": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/VerificationFlag"
+      },
+      "title": "Verification Flags",
+      "type": "array"
+    },
+    "visible_hazards": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Visible Hazards",
+      "type": "array"
+    }
+  },
+  "required": [
+    "accepted",
+    "overview",
+    "emergency_state",
+    "severity",
+    "urgency",
+    "confidence",
+    "provider"
+  ],
+  "title": "IncidentAssessment",
+  "type": "object"
+}

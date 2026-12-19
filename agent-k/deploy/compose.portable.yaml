@@ -1,0 +1,38 @@
+services:
+  agent-k-v2:
+    build: ./backend
+    init: true
+    restart: unless-stopped
+    env_file: ./agent-k.env
+    environment:
+      AGENT_K_HOST: "0.0.0.0"
+      AGENT_K_PORT: "8011"
+      AGENT_K_PROVIDER_CONFIG: /etc/agent-k/providers.json
+      AGENT_K_SESSION_STORE: /var/lib/agent-k/sessions
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+    ports:
+      - "127.0.0.1:8011:8011"
+    volumes:
+      - ./artifacts:/opt/agent-k/artifacts:ro
+      - ./providers.json:/etc/agent-k/providers.json:ro
+      - ./sessions:/var/lib/agent-k/sessions
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,uid=10001,gid=10001
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 30s
+  tunnel:
+    image: cloudflare/cloudflared:2026.10.3
+    restart: unless-stopped
+    command: tunnel --config /etc/cloudflared/config.yml --no-autoupdate run
+    user: "0:0"
+    volumes:
+      - ./tunnel.yml:/etc/cloudflared/config.yml:ro
+      - ./tunnel-credentials.json:/etc/cloudflared/credentials.json:ro
+    depends_on:
+      agent-k-v2:
+        condition: service_healthy

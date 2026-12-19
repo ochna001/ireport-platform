@@ -1,0 +1,14 @@
+{
+  "name": "ireport-agent-k-failover",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "agent-k-v2.ochana0101.click/*", "zone_name": "ochana0101.click" }
+  ],
+  "vars": {
+    "PRIMARY_ORIGIN": "https://agent-k-v2-pc.ochana0101.click",
+    "STANDBY_ORIGIN": "https://agent-k-v2-backup.ochana0101.click"
+  }
+}

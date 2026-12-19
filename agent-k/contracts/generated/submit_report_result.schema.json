@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "description": "Canonical receipt for a confirmed submission.",
+  "properties": {
+    "accepted_at": {
+      "format": "date-time",
+      "title": "Accepted At",
+      "type": "string"
+    },
+    "created": {
+      "default": true,
+      "title": "Created",
+      "type": "boolean"
+    },
+    "incident_id": {
+      "minLength": 1,
+      "title": "Incident Id",
+      "type": "string"
+    },
+    "incident_reference": {
+      "minLength": 1,
+      "title": "Incident Reference",
+      "type": "string"
+    }
+  },
+  "required": [
+    "incident_id",
+    "incident_reference",
+    "accepted_at"
+  ],
+  "title": "SubmitReportResult",
+  "type": "object"
+}

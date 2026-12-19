@@ -1,0 +1,13 @@
+pydantic<3,>=2.0
+fastapi<1,>=0.110
+uvicorn<1,>=0.23
+httpx<1,>=0.24
+
+[test]
+pytest<9,>=8.0
+
+[vision]
+torch>=2.7
+transformers>=4.50
+peft>=0.15
+pillow>=10

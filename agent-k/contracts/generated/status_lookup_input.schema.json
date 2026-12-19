@@ -1,0 +1,40 @@
+{
+  "additionalProperties": false,
+  "description": "Look up authoritative status by incident reference or id.\n\n``owner_id`` is the server-derived resident owner. When supplied, the\nrepository filters by both the canonical identifier and ``reporter_id`` so a\nwrong-owner lookup is indistinguishable from a missing incident.",
+  "properties": {
+    "incident_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Incident Id"
+    },
+    "incident_reference": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Incident Reference"
+    },
+    "owner_id": {
+      "minLength": 1,
+      "title": "Owner Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "owner_id"
+  ],
+  "title": "StatusLookupInput",
+  "type": "object"
+}

@@ -1,0 +1,41 @@
+services:
+  agent-k-v2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ireport-agent-k-v2:0.1.0
+    platform: linux/amd64
+    init: true
+    restart: unless-stopped
+    env_file:
+      - /etc/ireport-agent-k-v2/agent-k.env
+    environment:
+      AGENT_K_HOST: "0.0.0.0"
+      AGENT_K_PORT: "8011"
+      AGENT_K_PROVIDER_CONFIG: "/etc/agent-k/providers.json"
+      AGENT_K_SESSION_STORE: "/var/lib/agent-k/sessions"
+      SIGLIP_MODEL_NAME: ""
+      SIGLIP_PROCESSOR_PATH: ""
+      SIGLIP_LORA_ADAPTER_PATH: ""
+      SIGLIP_CALIBRATION_PATH: ""
+      SIGLIP_MLP_HEAD_PATH: ""
+      SIGLIP_DEVICE: ""
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+    ports:
+      - "127.0.0.1:8011:8011"
+    volumes:
+      - /var/lib/ireport-agent-k-v2/artifacts:/opt/agent-k/artifacts:ro
+      - /etc/ireport-agent-k-v2/providers.json:/etc/agent-k/providers.json:ro
+      - /var/lib/ireport-agent-k-v2/sessions:/var/lib/agent-k/sessions
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,uid=10001,gid=10001
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    stop_grace_period: 30s

@@ -1,0 +1,389 @@
+{
+  "$defs": {
+    "AnalyzeEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "conversation_id": {
+          "minLength": 1,
+          "title": "Conversation Id",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "effect_id": {
+          "minLength": 1,
+          "title": "Effect Id",
+          "type": "string"
+        },
+        "expected_state": {
+          "$ref": "#/$defs/WorkflowStatus"
+        },
+        "kind": {
+          "const": "analyze_evidence",
+          "default": "analyze_evidence",
+          "title": "Kind",
+          "type": "string"
+        },
+        "media_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Media Ids",
+          "type": "array"
+        },
+        "operation_id": {
+          "minLength": 1,
+          "title": "Operation Id",
+          "type": "string"
+        },
+        "report_scope_id": {
+          "minLength": 1,
+          "title": "Report Scope Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "effect_id",
+        "conversation_id",
+        "report_scope_id",
+        "operation_id",
+        "expected_state",
+        "created_at",
+        "media_ids"
+      ],
+      "title": "AnalyzeEvidence",
+      "type": "object"
+    },
+    "AnswerGeneralQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "conversation_id": {
+          "minLength": 1,
+          "title": "Conversation Id",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "effect_id": {
+          "minLength": 1,
+          "title": "Effect Id",
+          "type": "string"
+        },
+        "expected_state": {
+          "$ref": "#/$defs/WorkflowStatus"
+        },
+        "kind": {
+          "const": "answer_general_question",
+          "default": "answer_general_question",
+          "title": "Kind",
+          "type": "string"
+        },
+        "operation_id": {
+          "minLength": 1,
+          "title": "Operation Id",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "report_scope_id": {
+          "minLength": 1,
+          "title": "Report Scope Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "effect_id",
+        "conversation_id",
+        "report_scope_id",
+        "operation_id",
+        "expected_state",
+        "created_at",
+        "question"
+      ],
+      "title": "AnswerGeneralQuestion",
+      "type": "object"
+    },
+    "ConfidenceBand": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "ConfidenceBand",
+      "type": "string"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence_band": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConfidenceBand"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "confirmation_state": {
+          "$ref": "#/$defs/FactProvenance"
+        },
+        "key": {
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_type": {
+          "minLength": 1,
+          "title": "Source Type",
+          "type": "string"
+        },
+        "value": {
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "value",
+        "source_type",
+        "source_id",
+        "confirmation_state"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "FactProvenance": {
+      "enum": [
+        "candidate_observation",
+        "resident_reported",
+        "resident_confirmed",
+        "deterministically_verified",
+        "authoritative"
+      ],
+      "title": "FactProvenance",
+      "type": "string"
+    },
+    "InterpretTurn": {
+      "additionalProperties": false,
+      "properties": {
+        "clarification_question": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clarification Question"
+        },
+        "conversation_id": {
+          "minLength": 1,
+          "title": "Conversation Id",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "effect_id": {
+          "minLength": 1,
+          "title": "Effect Id",
+          "type": "string"
+        },
+        "evidence_facts": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "title": "Evidence Facts",
+          "type": "array"
+        },
+        "expected_state": {
+          "$ref": "#/$defs/WorkflowStatus"
+        },
+        "facts": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "kind": {
+          "const": "interpret_turn",
+          "default": "interpret_turn",
+          "title": "Kind",
+          "type": "string"
+        },
+        "media_ids": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Media Ids",
+          "type": "array"
+        },
+        "operation_id": {
+          "minLength": 1,
+          "title": "Operation Id",
+          "type": "string"
+        },
+        "report_scope_id": {
+          "minLength": 1,
+          "title": "Report Scope Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "effect_id",
+        "conversation_id",
+        "report_scope_id",
+        "operation_id",
+        "expected_state",
+        "created_at",
+        "text"
+      ],
+      "title": "InterpretTurn",
+      "type": "object"
+    },
+    "SubmitReport": {
+      "additionalProperties": false,
+      "properties": {
+        "classification": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Classification"
+        },
+        "conversation_id": {
+          "minLength": 1,
+          "title": "Conversation Id",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "effect_id": {
+          "minLength": 1,
+          "title": "Effect Id",
+          "type": "string"
+        },
+        "expected_state": {
+          "$ref": "#/$defs/WorkflowStatus"
+        },
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "idempotency_key": {
+          "minLength": 1,
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "kind": {
+          "const": "submit_report",
+          "default": "submit_report",
+          "title": "Kind",
+          "type": "string"
+        },
+        "operation_id": {
+          "minLength": 1,
+          "title": "Operation Id",
+          "type": "string"
+        },
+        "report_scope_id": {
+          "minLength": 1,
+          "title": "Report Scope Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "effect_id",
+        "conversation_id",
+        "report_scope_id",
+        "operation_id",
+        "expected_state",
+        "created_at",
+        "idempotency_key",
+        "facts"
+      ],
+      "title": "SubmitReport",
+      "type": "object"
+    },
+    "WorkflowStatus": {
+      "enum": [
+        "idle",
+        "analyzing",
+        "needs_clarification",
+        "ready_for_review",
+        "final_confirmation",
+        "submitting",
+        "queued_locally",
+        "syncing",
+        "submitted",
+        "cancelled",
+        "recoverable_error"
+      ],
+      "title": "WorkflowStatus",
+      "type": "string"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "analyze_evidence": "#/$defs/AnalyzeEvidence",
+      "answer_general_question": "#/$defs/AnswerGeneralQuestion",
+      "interpret_turn": "#/$defs/InterpretTurn",
+      "submit_report": "#/$defs/SubmitReport"
+    },
+    "propertyName": "kind"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/AnalyzeEvidence"
+    },
+    {
+      "$ref": "#/$defs/AnswerGeneralQuestion"
+    },
+    {
+      "$ref": "#/$defs/SubmitReport"
+    },
+    {
+      "$ref": "#/$defs/InterpretTurn"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+tunnel: <YOUR_TUNNEL_UUID>
+credentials-file: /root/.cloudflared/<YOUR_TUNNEL_UUID>.json
+ingress:
+  - hostname: agent-k.example.com
+    service: http://localhost:8000
+  - hostname: agent-k-v2.example.com
+    service: http://localhost:8011
+  - service: http_status:404

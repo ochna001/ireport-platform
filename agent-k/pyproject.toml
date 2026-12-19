@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ireport-agent-k-core"
+version = "0.1.0"
+description = "Pure deterministic coordinator core for iReport Agent K"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0,<3",
+    "fastapi>=0.110,<1",
+    "uvicorn>=0.23,<1",
+    "httpx>=0.24,<1",
+    "cryptography>=42,<47",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0,<9"]
+vision = [
+    "torch>=2.7",
+    "transformers>=4.50",
+    "peft>=0.15",
+    "pillow>=10",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"agent_k_workers" = ["prompts/*.txt"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q -m 'not live'"
+markers = [
+    "live: optional live provider smoke tests; skipped without credentials or artifacts",
+]

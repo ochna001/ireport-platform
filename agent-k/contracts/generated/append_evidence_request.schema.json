@@ -1,0 +1,23 @@
+{
+  "additionalProperties": false,
+  "description": "Body for appending resident evidence to an already-accepted incident.\n\n``operation_key`` is the durable append idempotency key chosen by the client\nfor this one append. Replaying the same key returns the same update instead\nof creating a second one.",
+  "properties": {
+    "operation_key": {
+      "minLength": 1,
+      "title": "Operation Key",
+      "type": "string"
+    },
+    "update_text": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Update Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "operation_key",
+    "update_text"
+  ],
+  "title": "AppendEvidenceRequest",
+  "type": "object"
+}

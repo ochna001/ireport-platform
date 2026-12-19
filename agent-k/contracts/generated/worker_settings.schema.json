@@ -1,0 +1,229 @@
+{
+  "additionalProperties": false,
+  "description": "Provider and artifact configuration injected into the adapters.\n\nThe pure transition core never reads environment variables. This object is\nbuilt once and passed into each adapter. ``from_env`` exists only for\nopt-in live smoke tests.",
+  "properties": {
+    "gemini_api_key": {
+      "default": "",
+      "title": "Gemini Api Key",
+      "type": "string"
+    },
+    "gemini_api_key_backup": {
+      "default": "",
+      "title": "Gemini Api Key Backup",
+      "type": "string"
+    },
+    "gemini_base_url": {
+      "default": "https://generativelanguage.googleapis.com",
+      "minLength": 1,
+      "title": "Gemini Base Url",
+      "type": "string"
+    },
+    "gemini_fallback_models": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Gemini Fallback Models",
+      "type": "array"
+    },
+    "gemini_max_media": {
+      "default": 4,
+      "title": "Gemini Max Media",
+      "type": "integer"
+    },
+    "gemini_max_retries": {
+      "default": 2,
+      "title": "Gemini Max Retries",
+      "type": "integer"
+    },
+    "gemini_model": {
+      "default": "gemini-3.5-flash-lite",
+      "minLength": 1,
+      "title": "Gemini Model",
+      "type": "string"
+    },
+    "gemini_reasoning_model": {
+      "default": "gemini-3.5-flash-lite",
+      "minLength": 1,
+      "title": "Gemini Reasoning Model",
+      "type": "string"
+    },
+    "gemini_retry_delay_seconds": {
+      "default": 1.0,
+      "title": "Gemini Retry Delay Seconds",
+      "type": "number"
+    },
+    "gemini_timeout_seconds": {
+      "default": 60,
+      "title": "Gemini Timeout Seconds",
+      "type": "integer"
+    },
+    "media_allowed_hosts": {
+      "default": [
+        "*.supabase.co"
+      ],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Media Allowed Hosts",
+      "type": "array"
+    },
+    "media_max_download_bytes": {
+      "default": 10485760,
+      "title": "Media Max Download Bytes",
+      "type": "integer"
+    },
+    "mimo_api_key": {
+      "default": "",
+      "title": "Mimo Api Key",
+      "type": "string"
+    },
+    "mimo_api_key_backup": {
+      "default": "",
+      "title": "Mimo Api Key Backup",
+      "type": "string"
+    },
+    "mimo_endpoint": {
+      "default": "https://opencode.ai/zen/v1/chat/completions",
+      "minLength": 1,
+      "title": "Mimo Endpoint",
+      "type": "string"
+    },
+    "mimo_model": {
+      "default": "mimo-v2.5-free",
+      "minLength": 1,
+      "title": "Mimo Model",
+      "type": "string"
+    },
+    "reasoning_max_retries": {
+      "default": 0,
+      "title": "Reasoning Max Retries",
+      "type": "integer"
+    },
+    "reasoning_max_text_chars": {
+      "default": 20000,
+      "title": "Reasoning Max Text Chars",
+      "type": "integer"
+    },
+    "reasoning_retry_delay_seconds": {
+      "default": 0.5,
+      "title": "Reasoning Retry Delay Seconds",
+      "type": "number"
+    },
+    "reasoning_timeout_seconds": {
+      "default": 90,
+      "title": "Reasoning Timeout Seconds",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "siglip_calibration_path": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Siglip Calibration Path"
+    },
+    "siglip_confidence_threshold": {
+      "default": 0.55,
+      "title": "Siglip Confidence Threshold",
+      "type": "number"
+    },
+    "siglip_context_cue_threshold": {
+      "default": 0.6,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Siglip Context Cue Threshold",
+      "type": "number"
+    },
+    "siglip_context_head_path": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Siglip Context Head Path"
+    },
+    "siglip_device": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Siglip Device"
+    },
+    "siglip_lora_adapter_path": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Siglip Lora Adapter Path"
+    },
+    "siglip_margin_threshold": {
+      "default": 0.15,
+      "title": "Siglip Margin Threshold",
+      "type": "number"
+    },
+    "siglip_mlp_head_path": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Siglip Mlp Head Path"
+    },
+    "siglip_model_name": {
+      "default": "google/siglip2-base-patch16-384",
+      "minLength": 1,
+      "title": "Siglip Model Name",
+      "type": "string"
+    },
+    "siglip_processor_path": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Siglip Processor Path"
+    }
+  },
+  "title": "WorkerSettings",
+  "type": "object"
+}

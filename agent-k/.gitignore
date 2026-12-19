@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.wrangler/
+
+# Never commit a filled environment file. Only .env.example is tracked.
+.env
+.env.*
+!.env.example
+config/providers.local.json
+
+# Local coordinator snapshots may contain resident draft facts.
+.agent_k_sessions/
+.agent_k_lab/
+.agent_k_runtime/

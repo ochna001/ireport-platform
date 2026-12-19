@@ -1,0 +1,26 @@
+{
+  "gemini": {
+    "base_url": "https://generativelanguage.googleapis.com",
+    "model": "gemini-3.1-flash-lite",
+    "reasoning_model": "gemini-3.1-flash-lite",
+    "api_key": "${GEMINI_API_KEY}",
+    "api_key_backup": "${GEMINI_API_KEY_BACKUP}",
+    "timeout_seconds": 60,
+    "max_retries": 1,
+    "max_media": 4
+  },
+  "siglip": {
+    "model_name": "/opt/agent-k/artifacts/siglip2-base-patch16-384",
+    "processor_path": "/opt/agent-k/artifacts/processor",
+    "mlp_head_path": "/opt/agent-k/artifacts/siglip2-supervised-head-5th/mlp_head.pt",
+    "confidence_threshold": 0.55,
+    "margin_threshold": 0.15,
+    "device": "cpu"
+  },
+  "media": {
+    "max_download_bytes": 10485760,
+    "allowed_hosts": [
+      "*.supabase.co"
+    ]
+  }
+}

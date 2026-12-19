@@ -1,0 +1,65 @@
+{
+  "additionalProperties": false,
+  "description": "One append-only row in ``public.incident_updates``.\n\nEvidence and corrections are append-only: the target ``incident_id`` must\nalready exist (never created here) and the row is never overwritten.\n\n``owner_id`` is the server-derived resident owner. When supplied, the\nrepository verifies the target incident is owned by that owner before\nappending, so a wrong-owner append is indistinguishable from a missing\nincident. ``operation_key`` is the authoritative update idempotency key;\nreplaying the same operation key derives the same deterministic update id and\nreturns the existing row with ``created=False`` instead of inserting a\nduplicate.",
+  "properties": {
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "incident_id": {
+      "minLength": 1,
+      "title": "Incident Id",
+      "type": "string"
+    },
+    "operation_key": {
+      "minLength": 1,
+      "title": "Operation Key",
+      "type": "string"
+    },
+    "owner_id": {
+      "minLength": 1,
+      "title": "Owner Id",
+      "type": "string"
+    },
+    "source": {
+      "default": "citizen",
+      "enum": [
+        "citizen",
+        "agency",
+        "system"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "update_text": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Update Text",
+      "type": "string"
+    },
+    "update_type": {
+      "enum": [
+        "attachment",
+        "correction"
+      ],
+      "title": "Update Type",
+      "type": "string"
+    },
+    "visible_to_reporter": {
+      "default": true,
+      "title": "Visible To Reporter",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "incident_id",
+    "update_type",
+    "update_text",
+    "owner_id",
+    "operation_key",
+    "created_at"
+  ],
+  "title": "AppendUpdate",
+  "type": "object"
+}

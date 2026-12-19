@@ -1,0 +1,498 @@
+{
+  "$defs": {
+    "Contradiction": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "items": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "title": "Contradiction",
+      "type": "object"
+    },
+    "IncidentTypeSignal": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "incident_type": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Incident Type"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "uncertain": {
+          "default": false,
+          "title": "Uncertain",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "confidence",
+        "source"
+      ],
+      "title": "IncidentTypeSignal",
+      "type": "object"
+    },
+    "ProviderMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "latency_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latency Ms"
+        },
+        "model": {
+          "minLength": 1,
+          "title": "Model",
+          "type": "string"
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "provider": {
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        },
+        "retry_count": {
+          "default": 0,
+          "title": "Retry Count",
+          "type": "integer"
+        },
+        "source_version": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Version"
+        },
+        "validation_errors": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Validation Errors",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provider",
+        "model"
+      ],
+      "title": "ProviderMetadata",
+      "type": "object"
+    },
+    "SigLIPObservation": {
+      "additionalProperties": false,
+      "description": "One local-classifier observation tied to one requested photo.\n\nThis extends the provider-neutral :class:`PhotoObservation` rather than\ncreating a parallel evidence representation.  The raw classifier fields\nremain for calibration/debug evidence and backward-compatible consumers.",
+      "properties": {
+        "accepted": {
+          "title": "Accepted",
+          "type": "boolean"
+        },
+        "artifact_version": {
+          "minLength": 1,
+          "title": "Artifact Version",
+          "type": "string"
+        },
+        "candidate_facts": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/WorkerFact"
+          },
+          "title": "Candidate Facts",
+          "type": "array"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "contradictions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Contradiction"
+          },
+          "title": "Contradictions",
+          "type": "array"
+        },
+        "grounded_description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grounded Description"
+        },
+        "image_quality": {
+          "default": "unknown",
+          "enum": [
+            "clear",
+            "unclear",
+            "unsupported",
+            "unknown"
+          ],
+          "title": "Image Quality",
+          "type": "string"
+        },
+        "incident_type_signals": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/IncidentTypeSignal"
+          },
+          "title": "Incident Type Signals",
+          "type": "array"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "margin": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Margin",
+          "type": "number"
+        },
+        "media_id": {
+          "minLength": 1,
+          "title": "Media Id",
+          "type": "string"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProviderMetadata"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "provider_provenance": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ProviderMetadata"
+          },
+          "title": "Provider Provenance",
+          "type": "array"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "requires_human_review": {
+          "default": true,
+          "title": "Requires Human Review",
+          "type": "boolean"
+        },
+        "scores": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "default": {},
+          "title": "Scores",
+          "type": "object"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "top_label": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Top Label"
+        },
+        "uncertainty_reasons": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/UncertaintyReason"
+          },
+          "title": "Uncertainty Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "media_id",
+        "accepted",
+        "confidence",
+        "margin",
+        "source",
+        "artifact_version"
+      ],
+      "title": "SigLIPObservation",
+      "type": "object"
+    },
+    "UncertaintyReason": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "insufficient_context",
+            "provider_error",
+            "validation_error",
+            "malformed_json",
+            "missing_fields",
+            "unsupported_schema",
+            "command_like_output",
+            "oversized_text",
+            "media_limit_exceeded",
+            "unsupported_media",
+            "unclear_media",
+            "low_margin",
+            "credential_missing"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "reason"
+      ],
+      "title": "UncertaintyReason",
+      "type": "object"
+    },
+    "WorkerFact": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence_band": {
+          "default": "medium",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Confidence Band",
+          "type": "string"
+        },
+        "key": {
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        },
+        "provenance": {
+          "const": "candidate_observation",
+          "default": "candidate_observation",
+          "title": "Provenance",
+          "type": "string"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Id"
+        },
+        "source_type": {
+          "default": "model_worker",
+          "minLength": 1,
+          "title": "Source Type",
+          "type": "string"
+        },
+        "value": {
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "value"
+      ],
+      "title": "WorkerFact",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Compatibility aggregate plus the complete per-photo result set.\n\nThe top-level fields retain the strongest observation for older callers;\n``observations`` is authoritative when more than one photo was analyzed.",
+  "properties": {
+    "accepted": {
+      "title": "Accepted",
+      "type": "boolean"
+    },
+    "artifact_version": {
+      "minLength": 1,
+      "title": "Artifact Version",
+      "type": "string"
+    },
+    "confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "label": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Label"
+    },
+    "margin": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Margin",
+      "type": "number"
+    },
+    "observations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SigLIPObservation"
+      },
+      "title": "Observations",
+      "type": "array"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason"
+    },
+    "requires_human_review": {
+      "default": true,
+      "title": "Requires Human Review",
+      "type": "boolean"
+    },
+    "scores": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "default": {},
+      "title": "Scores",
+      "type": "object"
+    },
+    "source": {
+      "minLength": 1,
+      "title": "Source",
+      "type": "string"
+    },
+    "top_label": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Top Label"
+    }
+  },
+  "required": [
+    "accepted",
+    "confidence",
+    "margin",
+    "source",
+    "artifact_version"
+  ],
+  "title": "SigLIPEvidence",
+  "type": "object"
+}

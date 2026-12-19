@@ -1,0 +1,23 @@
+{
+  "additionalProperties": false,
+  "description": "Body for appending a resident correction. Append-only; never overwrites.",
+  "properties": {
+    "operation_key": {
+      "minLength": 1,
+      "title": "Operation Key",
+      "type": "string"
+    },
+    "update_text": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Update Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "operation_key",
+    "update_text"
+  ],
+  "title": "AppendCorrectionRequest",
+  "type": "object"
+}
