@@ -1,0 +1,280 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Let the card columns use the space left by the toolbar, filters, and review banner. */
+@media (min-width: 1280px) and (min-height: 920px) {
+  #main-content:has(> .user-directory-fit),
+  .user-directory-fit {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #main-content:has(> .user-directory-fit) > :not(.user-directory-fit),
+  .user-directory-fit > :not(.user-directory-columns) {
+    flex-shrink: 0;
+  }
+
+  .user-directory-fit {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .user-directory-fit > .user-directory-columns {
+    flex: 1;
+    min-height: 16rem;
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .user-directory-fit .user-directory-column-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+}
+
+/* Use the incident workspace width, accounting for the app navigation sidebar. */
+.incident-detail-layout {
+  container: incident-detail / inline-size;
+}
+
+@container incident-detail (min-width: 760px) {
+  .incident-conversation-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.incident-plan-review dd,
+.incident-plan-review li,
+.incident-plan-review button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.incident-plan-review dl > div {
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+}
+
+@container incident-detail (min-width: 1080px) {
+  .incident-detail-columns {
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.7fr);
+    align-items: start;
+  }
+  .incident-detail-sidebar {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+  }
+  .incident-inline-save { display: none; }
+  .incident-sidebar-save { display: flex; }
+}
+
+/*
+ * Design tokens — single source of truth.
+ * Semantic names map to Tailwind theme colors in tailwind.config.js
+ * (bg-surface, text-fg-muted, border-border-default, text-state-danger, …).
+ * Light values live in :root; dark overrides live in .dark.
+ */
+:root {
+  /* Brand + agency identity (identity, not state) */
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --agency-pnp: #1d4ed8;
+  --agency-bfp: #dc2626;
+  --agency-mdrrmo: #0891b2;
+
+  /* Surfaces */
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --surface-raised: #ffffff;
+
+  /* Foreground / text */
+  --fg-strong: #020617;   /* slate-950 */
+  --fg-default: #172033;
+  --fg-muted: #607089;
+  --fg-subtle: #94a3b8;   /* slate-400 */
+
+  /* Borders */
+  --border-subtle: #eef2f6;
+  --border-default: #dbe3ea;
+  --border-strong: #cbd5e1;
+
+  /* State (semantic) */
+  --state-info: #2563eb;
+  --state-success: #16a34a;
+  --state-warning: #f59e0b;
+  --state-danger: #dc2626;
+  --state-critical: #b91c1c;
+
+  /* Density */
+  --density-row: 42px;
+
+  /* Scrollbar */
+  --scrollbar-track: #f1f1f1;
+  --scrollbar-thumb: #c1c1c1;
+  --scrollbar-thumb-hover: #a1a1a1;
+}
+
+.dark {
+  --surface: #0f172a;         /* slate-900 */
+  --surface-subtle: #020617;  /* slate-950 */
+  --surface-raised: #1e293b;  /* slate-800 */
+
+  --fg-strong: #ffffff;
+  --fg-default: #e2e8f0;      /* slate-200 */
+  --fg-muted: #94a3b8;        /* slate-400 */
+  --fg-subtle: #64748b;       /* slate-500 */
+
+  --border-subtle: #1e293b;   /* slate-800 */
+  --border-default: #334155;  /* slate-700 */
+  --border-strong: #475569;   /* slate-600 */
+
+  --state-info: #3b82f6;
+  --state-success: #22c55e;
+  --state-warning: #fbbf24;
+  --state-danger: #ef4444;
+  --state-critical: #f87171;
+
+  --scrollbar-track: #1e293b;
+  --scrollbar-thumb: #475569;
+  --scrollbar-thumb-hover: #64748b;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  background-color: #f3f4f6;
+  color: #1f2937;
+  overflow: hidden;
+}
+
+button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) {
+  outline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 200;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #172033;
+  padding: 0.75rem 1rem;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.2);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Custom scrollbar (theme-aware via CSS variables) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+@keyframes modal-pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-panel {
+  animation: modal-pop-in 160ms ease-out;
+}
+
+@keyframes drawer-slide-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.drawer-panel {
+  animation: drawer-slide-in 200ms ease-out;
+}
+
+@keyframes incidentPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.5);
+    opacity: 0;
+  }
+}
+
+.incident-pulse-ring {
+  animation: incidentPulse 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+/* Dashboard readability: strengthen small metadata without changing layout geometry. */
+.dashboard-readable [class*="text-[11px]"],
+.dashboard-readable [class*="text-[10px]"],
+.incidents-readable [class*="text-[11px]"],
+.incidents-readable [class*="text-[10px]"],
+.incident-detail-readable [class*="text-[11px]"],
+.incident-detail-readable [class*="text-[10px]"] {
+  font-weight: 500;
+}
+
+.dashboard-readable [class*="text-slate-500"],
+.incidents-readable [class*="text-slate-500"],
+.incident-detail-readable [class*="text-slate-500"] {
+  color: #475569;
+}
+
+.dark .dashboard-readable [class*="text-slate-500"],
+.dark .incidents-readable [class*="text-slate-500"],
+.dark .incident-detail-readable [class*="text-slate-500"] {
+  color: #cbd5e1;
+}
+
+.dashboard-readable [class*="text-slate-400"],
+.incidents-readable [class*="text-slate-400"],
+.incident-detail-readable [class*="text-slate-400"] {
+  color: #64748b;
+}
+
+.dark .dashboard-readable [class*="text-slate-400"],
+.dark .incidents-readable [class*="text-slate-400"],
+.dark .incident-detail-readable [class*="text-slate-400"] {
+  color: #94a3b8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .incident-pulse-ring {
+    animation: none;
+  }
+}
