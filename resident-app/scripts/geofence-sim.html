@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>iReport Camarines Norte — Chatbot Geofence Sim</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root {
+    --primary: #16a34a;
+    --primary-dark: #15803d;
+    --bg: #f0fdf4;
+    --bubble-bg: #ffffff;
+    --bot-bg: #e8f5e9;
+    --text: #1e293b;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --border: #e2e8f0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; overflow: hidden; }
+
+  .header { background: var(--primary); color: #fff; padding: 10px 20px; text-align: center; flex-shrink: 0; }
+  .header h1 { font-size: 16px; font-weight: 700; }
+  .header p { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+
+  .main-layout { flex: 1; display: flex; overflow: hidden; }
+
+  /* ── Map panel ── */
+  .map-panel { width: 45%; min-width: 300px; display: flex; flex-direction: column; border-right: 1px solid var(--border); background: #fff; }
+  .map-toolbar { padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; flex-shrink: 0; }
+  .map-toolbar select { padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+  .map-toolbar label { font-size: 11px; font-weight: 600; color: #64748b; }
+  .map-toolbar input { width: 90px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+  .map-toolbar button { padding: 5px 10px; border: none; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 600; }
+  .btn-geo { background: var(--primary); color: #fff; }
+  .btn-geo:hover { background: var(--primary-dark); }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: #f8fafc; }
+  .geo-status { font-size: 11px; color: #64748b; margin-left: auto; }
+  .geo-status.inside { color: var(--success); font-weight: 600; }
+  .geo-status.outside { color: var(--danger); font-weight: 600; }
+  .location-chip { padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid var(--border); background: #fff; }
+  .location-chip.inside { color: var(--success); border-color: #bbf7d0; background: var(--success-bg); }
+  .location-chip.outside { color: var(--danger); border-color: #fecaca; background: var(--danger-bg); }
+  #map { flex: 1; min-height: 250px; z-index: 0; }
+  .map-hint { padding: 6px 12px; font-size: 11px; color: #64748b; background: #f8fafc; border-top: 1px solid var(--border); flex-shrink: 0; }
+  .pin-icon { width: 22px; height: 22px; border-radius: 999px 999px 999px 0; transform: rotate(-45deg); border: 3px solid #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35); }
+  .pin-icon::after { content: ''; width: 6px; height: 6px; border-radius: 999px; background: #fff; position: absolute; top: 5px; left: 5px; }
+  .pin-icon.inside { background: var(--success); }
+  .pin-icon.outside { background: var(--danger); }
+
+  /* ── Chat panel ── */
+  .chat-panel { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .chat { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
+  .msg.bot { background: var(--bot-bg); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.user { background: var(--primary); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg.error { background: var(--danger-bg); color: var(--danger); align-self: center; border-radius: 8px; font-size: 13px; }
+  .msg.success { background: var(--success-bg); color: var(--success); align-self: center; border-radius: 8px; font-size: 13px; }
+  .msg .card { margin-top: 8px; padding: 8px; background: #fff; border-radius: 8px; border: 1px solid var(--border); font-size: 12px; }
+  .msg .card strong { color: var(--primary); }
+  .msg img.attached { max-width: 200px; max-height: 150px; border-radius: 8px; margin-top: 6px; display: block; }
+
+  .typing { align-self: flex-start; background: var(--bot-bg); padding: 10px 14px; border-radius: 16px; border-bottom-left-radius: 4px; font-size: 13px; color: #64748b; }
+  .typing span { animation: blink 1.4s infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
+
+  .quick-replies { display: flex; gap: 8px; flex-wrap: wrap; padding: 6px 14px; flex-shrink: 0; }
+  .quick-reply { padding: 7px 14px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 2px solid var(--primary); color: var(--primary); background: #fff; font-weight: 600; }
+  .quick-reply:hover { background: var(--primary); color: #fff; }
+  .quick-reply.danger { border-color: var(--danger); color: var(--danger); }
+  .quick-reply.danger:hover { background: var(--danger); color: #fff; }
+
+  .input-bar { background: #fff; border-top: 1px solid var(--border); padding: 8px 14px; display: flex; gap: 6px; align-items: flex-end; flex-shrink: 0; }
+  .upload-btn { padding: 10px 12px; border: 1px solid var(--border); border-radius: 20px; cursor: pointer; font-size: 18px; background: #fff; line-height: 1; flex-shrink: 0; }
+  .upload-btn:hover { background: #f8fafc; }
+  .upload-btn.has-file { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .input-bar textarea { flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 20px; font-size: 14px; resize: none; max-height: 80px; font-family: inherit; }
+  .input-bar button.send-btn { padding: 10px 18px; background: var(--primary); color: #fff; border: none; border-radius: 20px; font-size: 14px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+  .input-bar button.send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── Responsive: stack on narrow screens ── */
+  @media (max-width: 768px) {
+    .main-layout { flex-direction: column; }
+    .map-panel { width: 100%; min-width: 0; max-height: 40vh; border-right: none; border-bottom: 1px solid var(--border); }
+    #map { min-height: 180px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>iReport Camarines Norte</h1>
+  <p>Chatbot Geofence Simulation — tap the map to pin your location, attach a photo, submit a report</p>
+</div>
+
+<div class="main-layout">
+
+  <!-- ── Map Panel ── -->
+  <div class="map-panel">
+    <div class="map-toolbar">
+      <select id="presetSelect" onchange="applyPreset()">
+        <option value="">— preset —</option>
+        <option value="daet">Daet (inside)</option>
+        <option value="labo">Labo (inside)</option>
+        <option value="manila">Manila (outside)</option>
+        <option value="naga">Naga City (outside)</option>
+        <option value="legazpi">Legazpi (outside)</option>
+      </select>
+      <label>Lat</label>
+      <input type="number" id="latInput" step="0.0001" value="14.1127" onchange="onManualCoords()" />
+      <label>Lon</label>
+      <input type="number" id="lonInput" step="0.0001" value="122.9553" onchange="onManualCoords()" />
+      <button class="btn-outline" onclick="fitBoundary()">Fit CN</button>
+      <span class="geo-status" id="geoStatus">—</span>
+    </div>
+    <div id="map"></div>
+    <div class="map-hint">Click anywhere on the map to drop a pin. Green area = Camarines Norte boundary. Reports outside the green area will be blocked on submit.</div>
+  </div>
+
+  <!-- ── Chat Panel ── -->
+  <div class="chat-panel">
+    <div class="chat" id="chat"></div>
+    <div class="quick-replies" id="quickReplies"></div>
+    <div class="input-bar">
+      <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFile(event)" />
+      <button class="upload-btn" id="uploadBtn" onclick="document.getElementById('fileInput').click()" title="Attach photo">📎</button>
+      <span class="location-chip" id="inputLocationChip">Checking...</span>
+      <textarea id="msgInput" rows="1" placeholder="Describe an emergency or ask me anything..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ── Boundary data ──────────────────────────────────────────────────────
+let CAMARINES_NORTE_COORDINATES = null;
+
+// ── Geofence logic (mirrors lib/geofence.ts exactly) ───────────────────
+const CAMARINES_NORTE_BOUNDS = {
+  minLatitude: 13.77,
+  maxLatitude: 14.5,
+  minLongitude: 122.28,
+  maxLongitude: 123.12,
+};
+
+const GEOFENCE_ERROR = 'Emergency reports can only be submitted from inside Camarines Norte.';
+
+function isPointOnSegment(lat, lon, start, end) {
+  const [sLon, sLat] = start;
+  const [eLon, eLat] = end;
+  const cross = (lat - sLat) * (eLon - sLon) - (lon - sLon) * (eLat - sLat);
+  if (Math.abs(cross) > 1e-10) return false;
+  return lon >= Math.min(sLon, eLon) && lon <= Math.max(sLon, eLon)
+    && lat >= Math.min(sLat, eLat) && lat <= Math.max(sLat, eLat);
+}
+
+function isPointInRing(lat, lon, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const curr = ring[i];
+    const prev = ring[j];
+    if (isPointOnSegment(lat, lon, prev, curr)) return true;
+    const [cLon, cLat] = curr;
+    const [pLon, pLat] = prev;
+    const intersects = (cLat > lat) !== (pLat > lat)
+      && lon < ((pLon - cLon) * (lat - cLat)) / (pLat - cLat) + cLon;
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+
+function isPointInPolygon(lat, lon, polygon) {
+  if (polygon.length === 0 || !isPointInRing(lat, lon, polygon[0])) return false;
+  for (let i = 1; i < polygon.length; i++) {
+    if (isPointInRing(lat, lon, polygon[i])) return false;
+  }
+  return true;
+}
+
+function isInsideCamarinesNorte(lat, lon) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false;
+  if (lat < CAMARINES_NORTE_BOUNDS.minLatitude || lat > CAMARINES_NORTE_BOUNDS.maxLatitude
+      || lon < CAMARINES_NORTE_BOUNDS.minLongitude || lon > CAMARINES_NORTE_BOUNDS.maxLongitude)
+    return false;
+  return CAMARINES_NORTE_COORDINATES.some(polygon => isPointInPolygon(lat, lon, polygon));
+}
+
+function assertInsideCamarinesNorte(lat, lon) {
+  if (!isInsideCamarinesNorte(lat, lon)) throw new Error(GEOFENCE_ERROR);
+}
+
+// ── Chat state ─────────────────────────────────────────────────────────
+let step = 'idle';
+let classification = null;
+let userDescription = '';
+let pendingImage = null;
+
+const AGENCY_LABELS = {
+  pnp: 'Philippine National Police (PNP)',
+  bfp: 'Bureau of Fire Protection (BFP)',
+  mdrrmo: 'MDRRMO',
+};
+
+const PRESETS = {
+  daet:    { lat: 14.1127, lon: 122.9553, label: 'Daet, Camarines Norte' },
+  labo:    { lat: 14.0333, lon: 122.9167, label: 'Labo, Camarines Norte' },
+  manila:  { lat: 14.5995, lon: 120.9842, label: 'Manila (outside CN)' },
+  naga:    { lat: 13.6250, lon: 123.1850, label: 'Naga City (outside CN)' },
+  legazpi: { lat: 13.1370, lon: 123.7340, label: 'Legazpi (outside CN)' },
+};
+
+// ── Map setup ──────────────────────────────────────────────────────────
+let map = null;
+let pinMarker = null;
+let boundaryLayer = null;
+
+function getPinIcon(isInside) {
+  return L.divIcon({
+    className: '',
+    html: `<div class="pin-icon ${isInside ? 'inside' : 'outside'}"></div>`,
+    iconSize: [22, 22],
+    iconAnchor: [11, 22],
+  });
+}
+
+function initMap() {
+  map = L.map('map').setView([14.1, 122.95], 10);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 18,
+  }).addTo(map);
+
+  // Draw the Camarines Norte boundary as a green overlay
+  if (CAMARINES_NORTE_COORDINATES) {
+    const geojson = {
+      type: 'MultiPolygon',
+      coordinates: CAMARINES_NORTE_COORDINATES,
+    };
+    boundaryLayer = L.geoJSON(geojson, {
+      style: {
+        color: '#16a34a',
+        weight: 2,
+        opacity: 0.8,
+        fillColor: '#16a34a',
+        fillOpacity: 0.15,
+      }
+    }).addTo(map);
+
+    // Click on map to pin
+    map.on('click', function(e) {
+      setPin(e.latlng.lat, e.latlng.lng);
+    });
+
+    fitBoundary();
+  }
+
+  // Initial pin at default location
+  setPin(14.1127, 122.9553);
+}
+
+function fitBoundary() {
+  if (boundaryLayer) {
+    map.fitBounds(boundaryLayer.getBounds(), { padding: [20, 20] });
+  }
+}
+
+function setPin(lat, lon) {
+  document.getElementById('latInput').value = lat.toFixed(6);
+  document.getElementById('lonInput').value = lon.toFixed(6);
+
+  const inside = isInsideCamarinesNorte(lat, lon);
+  if (pinMarker) {
+    pinMarker.setLatLng([lat, lon]);
+    pinMarker.setIcon(getPinIcon(inside));
+  } else {
+    pinMarker = L.marker([lat, lon], { draggable: true, icon: getPinIcon(inside) }).addTo(map);
+    pinMarker.on('dragend', function(e) {
+      const ll = e.target.getLatLng();
+      setPin(ll.lat, ll.lng);
+    });
+  }
+
+  // Pan to pin if it's off-screen
+  if (!map.getBounds().contains([lat, lon])) {
+    map.panTo([lat, lon]);
+  }
+
+  checkGeo();
+}
+
+function onManualCoords() {
+  const lat = parseFloat(document.getElementById('latInput').value);
+  const lon = parseFloat(document.getElementById('lonInput').value);
+  if (Number.isFinite(lat) && Number.isFinite(lon)) {
+    setPin(lat, lon);
+  }
+}
+
+// ── DOM helpers ────────────────────────────────────────────────────────
+const chatEl = document.getElementById('chat');
+const msgInput = document.getElementById('msgInput');
+const quickEl = document.getElementById('quickReplies');
+
+function addBotMessage(text, extra) {
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  let html = text;
+  if (extra && extra.card) {
+    html += `<div class="card"><strong>${extra.card.agency}</strong><br>Type: ${extra.card.incidentType}<br>Severity: ${extra.card.severity}<br>Reporter: ${extra.card.reporter}</div>`;
+  }
+  if (extra && extra.image) {
+    html += `<img class="attached" src="${extra.image}" />`;
+  }
+  div.innerHTML = html;
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function addUserMessage(text, image) {
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  let html = text;
+  if (image) html += `<img class="attached" src="${image}" />`;
+  div.innerHTML = html;
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function addErrorMessage(text) {
+  const div = document.createElement('div');
+  div.className = 'msg error';
+  div.textContent = text;
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function addSuccessMessage(text) {
+  const div = document.createElement('div');
+  div.className = 'msg success';
+  div.textContent = text;
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function showTyping(label) {
+  const div = document.createElement('div');
+  div.className = 'typing';
+  div.id = 'typingIndicator';
+  div.innerHTML = (label || 'Thinking') + ' <span>.</span><span>.</span><span>.</span>';
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function hideTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function setQuickReplies(replies) {
+  quickEl.innerHTML = '';
+  replies.forEach(r => {
+    const btn = document.createElement('button');
+    btn.className = 'quick-reply' + (r.variant === 'danger' ? ' danger' : '');
+    btn.textContent = r.label;
+    btn.onclick = () => handleQuickReply(r.id);
+    quickEl.appendChild(btn);
+  });
+}
+
+function clearQuickReplies() { quickEl.innerHTML = ''; }
+
+// ── Location helpers ───────────────────────────────────────────────────
+function getCurrentLat() { return parseFloat(document.getElementById('latInput').value); }
+function getCurrentLon() { return parseFloat(document.getElementById('lonInput').value); }
+
+function applyPreset() {
+  const sel = document.getElementById('presetSelect').value;
+  if (!sel) return;
+  const p = PRESETS[sel];
+  setPin(p.lat, p.lon);
+  map.setView([p.lat, p.lon], 11);
+}
+
+function checkGeo() {
+  const lat = getCurrentLat();
+  const lon = getCurrentLon();
+  const status = document.getElementById('geoStatus');
+  const chip = document.getElementById('inputLocationChip');
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+    status.textContent = 'Invalid coords';
+    status.className = 'geo-status outside';
+    chip.textContent = 'Invalid location';
+    chip.className = 'location-chip outside';
+    return;
+  }
+  const inside = isInsideCamarinesNorte(lat, lon);
+  if (inside) {
+    status.textContent = '✓ Inside CN — allowed';
+    status.className = 'geo-status inside';
+    chip.textContent = 'Inside CN';
+    chip.className = 'location-chip inside';
+  } else {
+    status.textContent = '✗ Outside CN — blocked';
+    status.className = 'geo-status outside';
+    chip.textContent = 'Outside CN';
+    chip.className = 'location-chip outside';
+  }
+  if (pinMarker) pinMarker.setIcon(getPinIcon(inside));
+}
+
+// ── Mock classifier ────────────────────────────────────────────────────
+function mockClassify(text) {
+  const t = text.toLowerCase();
+  if (t.includes('fire') || t.includes('sunog') || t.includes('apoy')) {
+    return { recommended_agency: 'bfp', severity: 4, incident_type: 'fire', summary: 'Fire emergency detected', is_emergency: true };
+  }
+  if (t.includes('accident') || t.includes('sagasa') || t.includes('kotse')) {
+    return { recommended_agency: 'pnp', severity: 3, incident_type: 'accident', summary: 'Traffic accident detected', is_emergency: true };
+  }
+  if (t.includes('flood') || t.includes('baha') || t.includes('tubig')) {
+    return { recommended_agency: 'mdrrmo', severity: 3, incident_type: 'flood', summary: 'Flood situation detected', is_emergency: true };
+  }
+  if (t.includes('crime') || t.includes('krimen') || t.includes('holdap') || t.includes('nakaw')) {
+    return { recommended_agency: 'pnp', severity: 3, incident_type: 'crime', summary: 'Crime reported', is_emergency: true };
+  }
+  if (t.includes('medical') || t.includes('sugat') || t.includes('hospital') || t.includes('emergency')) {
+    return { recommended_agency: 'mdrrmo', severity: 4, incident_type: 'medical', summary: 'Medical emergency', is_emergency: true };
+  }
+  return null;
+}
+
+// ── Chat flow ──────────────────────────────────────────────────────────
+function sendMessage() {
+  const text = msgInput.value.trim();
+  if ((!text && !pendingImage) || step === 'thinking' || step === 'submitting') return;
+
+  addUserMessage(text || '[photo attached]', pendingImage);
+  msgInput.value = '';
+
+  if (step === 'done' || step === 'idle') {
+    handleNewInput(text);
+  } else if (step === 'has_report') {
+    userDescription = text;
+    addBotMessage('Got it. I\'ve updated the description. Ready to submit?');
+    setQuickReplies([
+      { id: 'submit', label: 'Submit now', variant: 'primary' },
+      { id: 'cancel', label: 'Cancel', variant: 'danger' },
+    ]);
+  }
+}
+
+function handleNewInput(text) {
+  step = 'thinking';
+  showTyping('Thinking');
+
+  setTimeout(() => {
+    hideTyping();
+
+    if (!text.trim() && pendingImage) {
+      step = 'idle';
+      addBotMessage(
+        'Photo attached, but this web simulation does not run real image AI. Please add a clear text description, then I will classify from that text and still carry the photo into the simulated report.'
+      );
+      return;
+    }
+
+    const result = mockClassify(text);
+
+    if (result && result.is_emergency) {
+      classification = result;
+      userDescription = text;
+      step = 'has_report';
+      const agencyLabel = AGENCY_LABELS[result.recommended_agency] || result.recommended_agency.toUpperCase();
+      addBotMessage(
+        `I detected a <strong>${result.incident_type}</strong> emergency (severity ${result.severity}). This will be routed to <strong>${agencyLabel}</strong>.`,
+        { card: { agency: agencyLabel, incidentType: result.incident_type, severity: result.severity, reporter: 'You' }, image: pendingImage }
+      );
+      if (pendingImage) {
+        addBotMessage('Note: in this browser sim, the photo is attached for preview only. Classification is based on your text. The real resident app sends the image to the AI worker/VLM.');
+      }
+      addBotMessage('Would you like to submit this report, add more details, or ask me anything about it?');
+      setQuickReplies([
+        { id: 'submit', label: 'Submit now', variant: 'primary' },
+        { id: 'cancel', label: 'Cancel', variant: 'danger' },
+      ]);
+    } else {
+      step = 'idle';
+      addBotMessage('This doesn\'t appear to be an emergency. If you meant to report one, please describe what\'s happening more clearly, or attach a photo.');
+    }
+  }, 1200);
+}
+
+function handleQuickReply(id) {
+  if (id === 'submit') {
+    submitReport();
+  } else if (id === 'cancel' || id === 'new') {
+    resetChat();
+  }
+}
+
+// ── Submit (mirrors chat-report.tsx with REAL geofence) ────────────────
+function submitReport() {
+  if (!classification) return;
+
+  step = 'submitting';
+  clearQuickReplies();
+  showTyping('Submitting');
+
+  setTimeout(() => {
+    hideTyping();
+
+    const lat = getCurrentLat();
+    const lon = getCurrentLon();
+
+    try {
+      assertInsideCamarinesNorte(lat, lon);
+
+      step = 'done';
+      const agencyLabel = AGENCY_LABELS[classification.recommended_agency] || classification.recommended_agency.toUpperCase();
+      addSuccessMessage(
+        `Report submitted! Reference ID: SIM-${Date.now().toString(36).toUpperCase()}\n\nLocation: ${lat.toFixed(6)}, ${lon.toFixed(6)} (inside Camarines Norte)\nRouted to ${agencyLabel}. The report is now undergoing review.`
+      );
+      setQuickReplies([{ id: 'new', label: 'New report', variant: 'primary' }]);
+      clearAttachment();
+    } catch (error) {
+      step = 'has_report';
+      addErrorMessage(`Sorry, I could not submit the report from ${lat.toFixed(6)}, ${lon.toFixed(6)}: ${error.message}`);
+      setQuickReplies([
+        { id: 'submit', label: 'Try again', variant: 'primary' },
+        { id: 'cancel', label: 'Cancel', variant: 'danger' },
+      ]);
+    }
+  }, 1000);
+}
+
+// ── File upload ────────────────────────────────────────────────────────
+function handleFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    pendingImage = e.target.result;
+    document.getElementById('uploadBtn').classList.add('has-file');
+    addBotMessage('Photo attached. Describe what is actually happening so the sim does not guess from the image.');
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearAttachment() {
+  pendingImage = null;
+  document.getElementById('uploadBtn').classList.remove('has-file');
+  document.getElementById('fileInput').value = '';
+}
+
+function resetChat() {
+  step = 'idle';
+  classification = null;
+  userDescription = '';
+  clearAttachment();
+  clearQuickReplies();
+  addBotMessage('Ready for a new report. Describe an emergency or ask me anything!');
+}
+
+// ── Init ───────────────────────────────────────────────────────────────
+function init() {
+  fetch('camarinesNorteBoundary.json')
+    .then(r => r.text())
+    .then(text => {
+      CAMARINES_NORTE_COORDINATES = JSON.parse(text);
+      initMap();
+      checkGeo();
+      addBotMessage(
+        'Hi! I\'m your iReport assistant. You can describe an emergency, attach a photo, or just chat with me. I\'ll help route your report to the right agency.'
+      );
+      addBotMessage(
+        '<em>Sim mode: click the map to pin your location, attach a photo, then describe the emergency. The geofence check runs on submit — same logic as the real app.</em>'
+      );
+    })
+    .catch(err => {
+      addErrorMessage('Failed to load boundary data: ' + err.message);
+    });
+}
+
+init();
+</script>
+</body>
+</html>

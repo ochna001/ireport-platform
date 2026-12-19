@@ -1,0 +1,15 @@
+# Hosted Auth configuration. Push with scripts/setup-resend-smtp.ps1.
+# Only explicitly declared settings are pushed by the Supabase CLI.
+project_id = "ireport_v1"
+
+[auth.email.smtp]
+enabled = true
+host = "smtp.resend.com"
+port = 465
+user = "resend"
+pass = "env(RESEND_API_KEY)"
+admin_email = "no-reply@auth.example.com"
+sender_name = "iReport"
+
+[auth.rate_limit]
+email_sent = 30

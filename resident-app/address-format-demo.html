@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Address Format Demo</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #0ea5e9;
+      --border: #e2e8f0;
+      --good: #166534;
+      --warn: #92400e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 45%, #f6f8fb 100%);
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.06);
+      padding: 16px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    #map {
+      width: 100%;
+      height: 460px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-top: 12px;
+    }
+
+    .row {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr auto;
+      margin-top: 12px;
+    }
+
+    input, button, textarea {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .value {
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      line-height: 1.45;
+      min-height: 44px;
+      word-break: break-word;
+    }
+
+    .ok { color: var(--good); }
+    .warn { color: var(--warn); }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      resize: vertical;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: none;
+      border-radius: 10px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+    }
+
+    @media (min-width: 900px) {
+      .result-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Pin Location → PH Address Format</h1>
+      <p>Click anywhere on the map. This demo now emulates app behavior: <strong>lat/lng only</strong> (no direct click <code>placeId</code> usage), then reverse geocode + nearby fallback, formatted as <strong>Street/Building, Purok/Sitio, Barangay, Municipality/City, Province</strong>.</p>
+
+      <div class="row">
+        <input id="apiKey" placeholder="Google Maps API Key" />
+        <button id="loadMapBtn">Load Map</button>
+      </div>
+
+      <div id="status" class="value" style="margin-top:12px;">Waiting to load map...</div>
+      <div id="map"></div>
+    </div>
+
+    <div class="card">
+      <div class="result-grid">
+        <div>
+          <div class="label">Desired Format (saved value candidate)</div>
+          <div id="desiredAddress" class="value">-</div>
+        </div>
+        <div>
+          <div class="label">Google Formatted Address</div>
+          <div id="googleAddress" class="value">-</div>
+        </div>
+        <div>
+          <div class="label">Coordinates</div>
+          <div id="coords" class="value">-</div>
+        </div>
+        <div>
+          <div class="label">Detected Parts</div>
+          <div id="parts" class="value">-</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="label">Raw Address Components (JSON)</div>
+        <textarea id="rawJson" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Paste your own Google Maps API key into the input field before loading the map.
+    const NEARBY_RADIUS_STEPS_M = [10, 20, 50];
+
+    let map;
+    let geocoder;
+    let placesService;
+    let marker;
+
+    const apiKeyInput = document.getElementById('apiKey');
+    const loadMapBtn = document.getElementById('loadMapBtn');
+    const statusEl = document.getElementById('status');
+
+    const desiredAddressEl = document.getElementById('desiredAddress');
+    const googleAddressEl = document.getElementById('googleAddress');
+    const coordsEl = document.getElementById('coords');
+    const partsEl = document.getElementById('parts');
+    const rawJsonEl = document.getElementById('rawJson');
+
+    apiKeyInput.placeholder = 'Enter your Google Maps API key';
+
+    function setStatus(message, type = 'normal') {
+      statusEl.textContent = message;
+      statusEl.className = 'value ' + (type === 'ok' ? 'ok' : type === 'warn' ? 'warn' : '');
+    }
+
+    function injectGoogleScript(apiKey) {
+      return new Promise((resolve, reject) => {
+        if (window.google && window.google.maps) {
+          resolve();
+          return;
+        }
+
+        const existing = document.getElementById('googleMapsScript');
+        if (existing) {
+          existing.remove();
+        }
+
+        const script = document.createElement('script');
+        script.id = 'googleMapsScript';
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places&v=weekly`;
+        script.async = true;
+        script.defer = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('Failed to load Google Maps script.'));
+        document.head.appendChild(script);
+      });
+    }
+
+    function getComponent(components, type) {
+      const match = components.find(c => c.types.includes(type));
+      return match ? match.long_name : '';
+    }
+
+    function firstAvailable(values) {
+      for (const value of values) {
+        if (value && value.trim()) return value.trim();
+      }
+      return '';
+    }
+
+    function joinUnique(parts) {
+      const seen = new Set();
+      const cleaned = [];
+      for (const part of parts) {
+        if (!part) continue;
+        const normalized = part.replace(/\s+/g, ' ').trim();
+        if (!normalized) continue;
+        const key = normalized.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          cleaned.push(normalized);
+        }
+      }
+      return cleaned.join(', ');
+    }
+
+    function distanceMeters(a, b) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(b.lat - a.lat);
+      const dLng = toRad(b.lng - a.lng);
+      const lat1 = toRad(a.lat);
+      const lat2 = toRad(b.lat);
+
+      const h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    function hasPremiseOrEstablishment(components) {
+      return Boolean(
+        getComponent(components, 'premise') || getComponent(components, 'establishment')
+      );
+    }
+
+    function geocodeByLocation(latLng) {
+      return new Promise((resolve) => {
+        geocoder.geocode({ location: latLng }, (results, status) => {
+          resolve({ results, status });
+        });
+      });
+    }
+
+    function formatDesiredAddress(components, lat, lng, placeName = '') {
+      const streetNumber = getComponent(components, 'street_number');
+      const route = getComponent(components, 'route');
+      const premise = getComponent(components, 'premise');
+      const establishment = getComponent(components, 'establishment');
+
+      const purokOrSitio = firstAvailable([
+        getComponent(components, 'sublocality_level_3'),
+        getComponent(components, 'sublocality_level_2'),
+        getComponent(components, 'neighborhood'),
+        getComponent(components, 'colloquial_area')
+      ]);
+
+      const barangay = firstAvailable([
+        getComponent(components, 'sublocality_level_1'),
+        getComponent(components, 'administrative_area_level_4')
+      ]);
+
+      const city = firstAvailable([
+        getComponent(components, 'locality'),
+        getComponent(components, 'administrative_area_level_2')
+      ]);
+
+      const province = firstAvailable([
+        getComponent(components, 'administrative_area_level_1')
+      ]);
+
+      const streetOrBuilding = joinUnique([
+        premise,
+        establishment,
+        [streetNumber, route].filter(Boolean).join(' ').trim()
+      ]);
+
+      const desired = joinUnique([
+        placeName,
+        streetOrBuilding,
+        purokOrSitio,
+        barangay,
+        city,
+        province
+      ]);
+
+      const fallback = joinUnique([barangay, city, province]);
+      const finalAddress = desired || fallback || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+
+      return {
+        finalAddress,
+        parts: {
+          placeName,
+          streetOrBuilding,
+          purokOrSitio,
+          barangay,
+          city,
+          province
+        }
+      };
+    }
+
+    function resolvePlaceDetailsById(placeId) {
+      return new Promise((resolve) => {
+        if (!placesService || !placeId) {
+          resolve({ name: '', types: [] });
+          return;
+        }
+
+        placesService.getDetails(
+          {
+            placeId,
+            fields: ['name', 'types']
+          },
+          (place, status) => {
+            if (status === google.maps.places.PlacesServiceStatus.OK) {
+              resolve({
+                name: place?.name || '',
+                types: place?.types || []
+              });
+              return;
+            }
+            resolve({ name: '', types: [] });
+          }
+        );
+      });
+    }
+
+    function nearbySearch(latLng, radius) {
+      return new Promise((resolve) => {
+        if (!placesService) {
+          resolve([]);
+          return;
+        }
+
+        placesService.nearbySearch(
+          {
+            location: latLng,
+            radius,
+          },
+          (results, status) => {
+            if (status === google.maps.places.PlacesServiceStatus.OK && Array.isArray(results)) {
+              resolve(results);
+              return;
+            }
+            resolve([]);
+          }
+        );
+      });
+    }
+
+    function isGenericAdministrativeCandidate(types) {
+      const genericTypes = new Set([
+        'political',
+        'locality',
+        'administrative_area_level_1',
+        'administrative_area_level_2',
+        'administrative_area_level_3',
+        'administrative_area_level_4',
+        'country',
+        'postal_code',
+        'route',
+        'intersection',
+      ]);
+
+      return types.length > 0 && types.every((t) => genericTypes.has(t));
+    }
+
+    function isLandmarkCandidate(types) {
+      const landmarkTypes = new Set([
+        'premise',
+        'establishment',
+        'point_of_interest',
+        'school',
+        'church',
+        'university',
+        'hospital',
+        'store',
+        'shopping_mall',
+        'restaurant',
+      ]);
+
+      return types.some((t) => landmarkTypes.has(t));
+    }
+
+    function scoreNearbyCandidate(candidate, pin) {
+      const loc = candidate?.geometry?.location;
+      if (!loc) return -Infinity;
+
+      const point = {
+        lat: typeof loc.lat === 'function' ? loc.lat() : loc.lat,
+        lng: typeof loc.lng === 'function' ? loc.lng() : loc.lng,
+      };
+
+      const distance = distanceMeters(pin, point);
+      const types = candidate.types || [];
+      const matchedRadius = candidate._matchedRadius || 50;
+
+      let score = 0;
+      if (types.includes('premise')) score += 30;
+      if (types.includes('establishment')) score += 20;
+      if (types.includes('point_of_interest')) score += 10;
+      if (isLandmarkCandidate(types)) score += 15;
+      if (isGenericAdministrativeCandidate(types)) score -= 40;
+      if (candidate.business_status === 'OPERATIONAL') score += 5;
+      if (typeof candidate.rating === 'number') score += Math.min(candidate.rating, 5);
+      if (typeof candidate.user_ratings_total === 'number') {
+        score += Math.min(candidate.user_ratings_total / 100, 5);
+      }
+
+      score += Math.max(0, 20 - distance);
+      score += Math.max(0, 60 - matchedRadius) / 3;
+      return score;
+    }
+
+    async function findBestNearbyPlaceName(latLng) {
+      const radii = NEARBY_RADIUS_STEPS_M;
+      const candidateMap = new Map();
+
+      for (const radius of radii) {
+        const results = await nearbySearch(latLng, radius);
+
+        for (const result of results) {
+          if (!result?.place_id || !result?.name) continue;
+
+          const types = result.types || [];
+          if (isGenericAdministrativeCandidate(types)) continue;
+
+          const existing = candidateMap.get(result.place_id);
+          if (!existing) {
+            candidateMap.set(result.place_id, { ...result, _matchedRadius: radius });
+            continue;
+          }
+
+          if (radius < existing._matchedRadius) {
+            candidateMap.set(result.place_id, { ...result, _matchedRadius: radius });
+          }
+        }
+      }
+
+      const candidates = Array.from(candidateMap.values());
+
+      if (!candidates.length) return '';
+
+      const landmarkFirst = candidates.filter((c) => isLandmarkCandidate(c.types || []));
+      const pool = landmarkFirst.length > 0 ? landmarkFirst : candidates;
+
+      const ranked = pool
+        .map((candidate) => ({
+          candidate,
+          score: scoreNearbyCandidate(candidate, latLng),
+        }))
+        .sort((a, b) => b.score - a.score);
+
+      const best = ranked[0]?.candidate;
+      if (!best) return '';
+
+      const details = await resolvePlaceDetailsById(best.place_id);
+      return details.name || best.name || '';
+    }
+
+    async function reverseGeocode(latLng, placeName = '') {
+      setStatus('Reverse geocoding...', 'normal');
+
+      const { results, status } = await geocodeByLocation(latLng);
+
+      if (status !== 'OK' || !results || !results.length) {
+        setStatus(`No address found (${status})`, 'warn');
+        desiredAddressEl.textContent = `${latLng.lat.toFixed(6)}, ${latLng.lng.toFixed(6)}`;
+        googleAddressEl.textContent = '-';
+        partsEl.textContent = '-';
+        rawJsonEl.value = '[]';
+        return;
+      }
+
+      const best = results[0];
+      const components = best.address_components || [];
+      let resolvedPlaceName = placeName;
+
+      if (!resolvedPlaceName && !hasPremiseOrEstablishment(components)) {
+        setStatus('No premise/establishment in geocode; trying Nearby Search (10→20→50m)...', 'normal');
+        resolvedPlaceName = await findBestNearbyPlaceName(latLng);
+      }
+
+      const formatted = formatDesiredAddress(components, latLng.lat, latLng.lng, resolvedPlaceName);
+
+      setStatus('Address resolved successfully.', 'ok');
+      desiredAddressEl.textContent = formatted.finalAddress;
+      googleAddressEl.textContent = best.formatted_address || '-';
+      coordsEl.textContent = `${latLng.lat.toFixed(6)}, ${latLng.lng.toFixed(6)}`;
+      partsEl.textContent = [
+        `POI/Building Name: ${formatted.parts.placeName || '-'}`,
+        `Street/Building: ${formatted.parts.streetOrBuilding || '-'}`,
+        `Purok/Sitio: ${formatted.parts.purokOrSitio || '-'}`,
+        `Barangay: ${formatted.parts.barangay || '-'}`,
+        `City/Municipality: ${formatted.parts.city || '-'}`,
+        `Province: ${formatted.parts.province || '-'}`
+      ].join('\n');
+      rawJsonEl.value = JSON.stringify(components, null, 2);
+    }
+
+    async function loadMap() {
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        setStatus('Enter your Google Maps API key first.', 'warn');
+        return;
+      }
+
+      loadMapBtn.disabled = true;
+      setStatus('Loading Google Maps...', 'normal');
+
+      try {
+        await injectGoogleScript(apiKey);
+
+        const daet = { lat: 14.1122, lng: 122.9553 };
+        map = new google.maps.Map(document.getElementById('map'), {
+          center: daet,
+          zoom: 14,
+          mapTypeControl: false,
+          streetViewControl: false,
+          fullscreenControl: false
+        });
+
+        geocoder = new google.maps.Geocoder();
+        placesService = new google.maps.places.PlacesService(map);
+        marker = new google.maps.Marker({
+          map,
+          position: daet,
+          draggable: true,
+          title: 'Incident Location'
+        });
+
+        map.addListener('click', async (e) => {
+          const pos = { lat: e.latLng.lat(), lng: e.latLng.lng() };
+          marker.setPosition(pos);
+          reverseGeocode(pos, '');
+        });
+
+        marker.addListener('dragend', () => {
+          const pos = marker.getPosition();
+          reverseGeocode({ lat: pos.lat(), lng: pos.lng() });
+        });
+
+        reverseGeocode(daet);
+      } catch (error) {
+        setStatus(error.message || 'Failed to initialize map.', 'warn');
+      } finally {
+        loadMapBtn.disabled = false;
+      }
+    }
+
+    loadMapBtn.addEventListener('click', loadMap);
+  </script>
+</body>
+</html>
